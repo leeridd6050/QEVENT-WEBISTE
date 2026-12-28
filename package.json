@@ -1,0 +1,13 @@
+{
+  "name": "q-events-and-weddings",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Q Events & Weddings — Full-stack luxury wedding & celebration planning platform (React + Express)",
+  "scripts": {
+    "install:all": "npm.cmd install --prefix server && npm.cmd install --prefix client",
+    "dev:server": "node server/index.js",
+    "dev:client": "npm.cmd run dev --prefix client",
+    "build": "npm.cmd run build --prefix client",
+    "start": "node server/index.js"
+  }
+}

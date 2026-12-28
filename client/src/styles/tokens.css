@@ -1,0 +1,67 @@
+/* =========================================================================
+   Q EVENTS & WEDDINGS — UPLOADED FLORAL PALETTE TOKENS
+   Palette:
+     #AD9AE0 — Soft Lavender / Periwinkle Lilac
+     #512C5F — Deep Royal Plum / Eggplant Purple
+     #9A4969 — Dusty Berry / Mauve Rose
+     #EC9B9F — Blush Petal Pink
+     #F4AB6A — Warm Apricot / Peach Amber
+     #F7DDB0 — Soft Champagne Cream / Warm Butter
+   ========================================================================= */
+
+:root {
+  /* Core uploaded palette */
+  --color-lavender: #AD9AE0;
+  --color-plum: #512C5F;
+  --color-berry: #9A4969;
+  --color-blush: #EC9B9F;
+  --color-apricot: #F4AB6A;
+  --color-cream: #F7DDB0;
+
+  /* Harmonious tonal derivations within the exact palette family */
+  --color-plum-deep: #34193E;
+  --color-plum-soft: #6B3F7B;
+  --color-berry-soft: #B56283;
+  --color-ivory: #FDF8F0;       /* airier warm canvas derived from #F7DDB0 */
+  --color-champagne: #FAF0DD;   /* gentle cream surface */
+  --color-lilac-mist: #F3EFFB;  /* feather-soft lavender wash */
+  --color-blush-mist: #FBECEF;  /* whisper blush wash */
+  --color-peach-mist: #FEF2E4;  /* warm sunlit wash */
+
+  /* Semantic roles */
+  --bg-page: var(--color-ivory);
+  --bg-surface: #FFFFFF;
+  --bg-alt: var(--color-lilac-mist);
+  --bg-warm: var(--color-champagne);
+  --bg-dark: var(--color-plum);
+  --bg-dark-deep: var(--color-plum-deep);
+
+  --text-primary: #3A1D45;
+  --text-secondary: #684B70;
+  --text-muted: #846A8B;
+  --text-inverse: #FBF3E4;
+  --text-inverse-soft: rgba(247, 221, 176, 0.8);
+
+  --border-subtle: rgba(81, 44, 95, 0.12);
+  --border-lavender: rgba(173, 154, 224, 0.45);
+  --border-apricot: rgba(244, 171, 106, 0.55);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Radii & Elevations */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-arch: 999px 999px 14px 14px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 12px 38px rgba(81, 44, 95, 0.08);
+  --shadow-card: 0 18px 46px rgba(81, 44, 95, 0.11);
+  --shadow-float: 0 24px 64px rgba(52, 25, 62, 0.24);
+
+  /* Motion */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --container-max: 1260px;
+}
