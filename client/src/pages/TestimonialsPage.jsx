@@ -3,6 +3,7 @@ import { Star, Heart, Send } from 'lucide-react';
 import { api } from '../api/client';
 import { useModal } from '../context/ModalContext';
 import ScrollReveal from '../components/ScrollReveal';
+import FloralAccent from '../components/FloralAccent';
 
 export default function TestimonialsPage() {
   const [items, setItems] = useState([]);
@@ -42,7 +43,9 @@ export default function TestimonialsPage() {
   return (
     <div>
       <section className="page-hero">
-        <div className="container" style={{ maxWidth: 800 }}>
+        <FloralAccent position="top-left" size={185} opacity={0.3} light />
+        <FloralAccent position="bottom-right" size={185} opacity={0.3} light />
+        <div className="container" style={{ maxWidth: 800, position: 'relative', zIndex: 1 }}>
           <span className="eyebrow eyebrow-center eyebrow-light">Testimonials</span>
           <h1 className="heading-xl heading-light">
             Love Notes From <span className="italic-apricot">Our Couples</span>
@@ -65,7 +68,7 @@ export default function TestimonialsPage() {
               {spotlight && (
                 <ScrollReveal>
                   <div className="testimonial-spotlight" style={{ marginBottom: '3.5rem', maxWidth: 960, marginInline: 'auto' }}>
-                    <span className="eyebrow eyebrow-center">#DreamTeam Spotlight</span>
+                    <span className="eyebrow eyebrow-center">Featured Love Note</span>
                     <div className="stars" style={{ display: 'flex', justifyContent: 'center' }}>
                       {Array.from({ length: spotlight.rating }).map((_, i) => (
                         <Star key={i} size={20} fill="#F4AB6A" color="#F4AB6A" />
@@ -143,10 +146,10 @@ export default function TestimonialsPage() {
             <form
               onSubmit={handleSubmit}
               style={{
-                background: '#fff',
+                background: 'var(--color-sky-mist)',
                 padding: 'clamp(1.75rem, 4vw, 2.75rem)',
                 borderRadius: '18px',
-                border: '1px solid var(--border-lavender)',
+                border: 'none',
                 boxShadow: 'var(--shadow-soft)',
               }}
             >

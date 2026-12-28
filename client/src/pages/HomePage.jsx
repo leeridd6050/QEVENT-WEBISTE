@@ -1,21 +1,86 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Star, Sparkles, MapPin, Calendar } from 'lucide-react';
+import { ArrowRight, Star } from 'lucide-react';
 import { api } from '../api/client';
 import { useModal } from '../context/ModalContext';
+import ParticleRays from '../components/ParticleRays';
+import PetalShower from '../components/PetalShower';
+import TextPressure from '../components/TextPressure';
+import { HeroScrollRibbon, CardFanSection } from '../components/ScrollShowcase';
 import ScrollReveal from '../components/ScrollReveal';
 import OrnamentalDivider from '../components/OrnamentalDivider';
+import FloralAccent from '../components/FloralAccent';
 
 export default function HomePage() {
   const [data, setData] = useState(null);
+  const [media, setMedia] = useState({ weddings: [], envents: [], birthday: [] });
   const [loading, setLoading] = useState(true);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [heroScroll, setHeroScroll] = useState(0);
   const { openConsultation } = useModal();
 
   useEffect(() => {
-    api
-      .getOverview()
-      .then((res) => setData(res))
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const vh = window.innerHeight || 800;
+        setHeroScroll(Math.min(1, Math.max(0, window.scrollY / (vh * 0.72))));
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const showcaseItems = useMemo(() => {
+    const pick = (arr, label, to) =>
+      (arr || []).slice(0, 4).map((p, i) => ({
+        id: p.fileId || `${label}-${i}`,
+        src: p.url,
+        label,
+        to,
+      }));
+    const combined = [
+      ...pick(media.weddings, 'Weddings', '/our-work?section=weddings'),
+      ...pick(media.envents, 'Events', '/our-work?section=envents'),
+      ...pick(media.birthday, 'Birthdays', '/our-work?section=birthday'),
+    ];
+    if (combined.length > 0) return combined;
+    return [
+      {
+        id: 'fb-1',
+        src: 'https://ik.imagekit.io/r005dd/q%20envents/weddings/Screenshot%202026-12-01%20190052.png?updatedAt=1798441857329',
+        label: 'Weddings',
+        to: '/our-work?section=weddings',
+      },
+      {
+        id: 'fb-2',
+        src: 'https://ik.imagekit.io/r005dd/q%20envents/envents/Screenshot%202026-12-01%20190252.png?updatedAt=1798441776254',
+        label: 'Events',
+        to: '/our-work?section=envents',
+      },
+      {
+        id: 'fb-3',
+        src: 'https://ik.imagekit.io/r005dd/q%20envents/birthday/Screenshot%202026-12-01%20192852.png?updatedAt=1798441820115',
+        label: 'Birthdays',
+        to: '/our-work?section=birthday',
+      },
+    ];
+  }, [media]);
+
+  useEffect(() => {
+    Promise.all([
+      api.getOverview(),
+      api.getMediaAll().catch(() => ({ groups: { weddings: [], envents: [], birthday: [] } })),
+    ])
+      .then(([overview, mediaRes]) => {
+        setData(overview);
+        if (mediaRes?.groups) setMedia(mediaRes.groups);
+      })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, []);
@@ -31,94 +96,163 @@ export default function HomePage() {
     );
   }
 
-  const { brand, services, process, featuredWork, featuredTestimonials, latestBlogs } = data;
+  const { brand, process, featuredTestimonials } = data;
   const activeQuote = featuredTestimonials[activeTestimonial] || featuredTestimonials[0];
+
+  const signatureCollections = [
+    {
+      id: 'weddings',
+      title: 'Weddings',
+      eyebrow: 'Destination & Intimate',
+      subtitle: 'Royal palaces, misty hillside vows, and multi-day celebrations orchestrated with warmth and artistry.',
+      image:
+        media.weddings?.[1]?.url ||
+        'https://ik.imagekit.io/r005dd/q%20envents/weddings/Screenshot%202026-12-01%20190052.png?updatedAt=1798441857329',
+      to: '/our-work?section=weddings',
+      count: media.weddings?.length || 18,
+    },
+    {
+      id: 'envents',
+      title: 'Events',
+      eyebrow: 'Curated Experiences',
+      subtitle: 'Elevated soirées, cocktail evenings, welcome teas, and bespoke gatherings styled down to every detail.',
+      image:
+        media.envents?.[0]?.url ||
+        'https://ik.imagekit.io/r005dd/q%20envents/envents/Screenshot%202026-12-01%20190252.png?updatedAt=1798441776254',
+      to: '/our-work?section=envents',
+      count: media.envents?.length || 11,
+    },
+    {
+      id: 'birthday',
+      title: 'Birthdays',
+      eyebrow: 'Private Celebrations',
+      subtitle: 'Milestone birthdays, joyful children’s wonderlands, and intimate family celebrations made unforgettable.',
+      image:
+        media.birthday?.[6]?.url ||
+        'https://ik.imagekit.io/r005dd/q%20envents/birthday/Screenshot%202026-12-01%20192852.png?updatedAt=1798441820115',
+      to: '/our-work?section=birthday',
+      count: media.birthday?.length || 12,
+    },
+  ];
 
   return (
     <div>
-      {/* 1. CINEMATIC HERO */}
-      <section className="hero">
-        <img
-          src={brand.heroImage}
-          alt="Q Events & Weddings signature celebration photography"
-          className="hero-bg"
-        />
-        <div className="hero-scrim" />
+      {/* 1. AIRY SKY BLUE, PEARL & OLIVE BOTANICAL HERO: RAYS -> PETALS -> UNIFORM TEXT */}
+      <section className="hero hero-light">
+        {/* Stage 1: ParticleRays in Sky Blue & Buttercup over Clean Pearl/Sky Canvas */}
+        <div className="hero-rays-layer" style={{ opacity: 0.72 }} aria-hidden="true">
+          <ParticleRays
+            color="#B8D4F0"
+            particleColor="#F7E08F"
+            intensity={0.78}
+            spread={1.25}
+            length={1.08}
+            rayCount={14}
+            particleCount={11000}
+            particleSize={1}
+            speed={0.85}
+            sparkle={1.15}
+            rippleStrength={1}
+            intro={true}
+            introDuration={1.6}
+            lightMode={true}
+          />
+        </div>
 
-        <div className="container hero-content">
-          <div className="hero-badge">
-            <Sparkles size={13} color="#F4AB6A" />
-            <span>Pune · Udaipur · Goa · Worldwide · Since 2006</span>
-          </div>
+        {/* Stage 2: Drifting & Rotating Petals */}
+        <PetalShower count={62} delayMs={600} sizeMultiplier={1.2} />
 
-          <h1 className="heading-xl heading-light">
-            Every Celebration Has a Story.{' '}
-            <span className="italic-apricot" style={{ display: 'block' }}>
-              We Bring It to Life.
-            </span>
+        {/* Stage 3: Single-Color Uniform Typography Entrance */}
+        <div
+          className="container hero-content"
+          style={{
+            maxWidth: 1120,
+            zIndex: 5,
+            paddingBottom: '5.5rem',
+            transform: `translateY(${-heroScroll * 36}px) scale(${1 - heroScroll * 0.06})`,
+            opacity: Math.max(0.15, 1 - heroScroll * 1.1),
+            filter: heroScroll > 0.1 ? `blur(${(heroScroll * 4).toFixed(1)}px)` : 'none',
+          }}
+        >
+          <h1 className="hero-seq-title" style={{ margin: 0 }}>
+            <TextPressure
+              text="Marriages are made in heaven."
+              fontFamily="var(--font-display)"
+              textColor="#8B2849"
+              pressureColor=""
+              flex={false}
+              width={false}
+              weight={true}
+              italic={false}
+              alpha={false}
+              stroke={false}
+              radius={0.42}
+              smoothing={0.78}
+              idle="pulse"
+              idleSpeed={0.55}
+              clickRipple={true}
+              minFontSize={24}
+              maxFontSize={56}
+            />
+            <div style={{ marginTop: '0.55rem' }}>
+              <TextPressure
+                text="But weddings? They happen right here on Earth"
+                fontFamily="var(--font-display)"
+                textColor="#4B552B"
+                pressureColor=""
+                flex={false}
+                width={false}
+                weight={true}
+                italic={false}
+                alpha={false}
+                stroke={false}
+                radius={0.42}
+                smoothing={0.78}
+                idle="pulse"
+                idleSpeed={0.55}
+                clickRipple={true}
+                minFontSize={19}
+                maxFontSize={40}
+              />
+            </div>
           </h1>
 
-          <p className="hero-subtitle">
-            {brand.tagline} {brand.subTagline}
+          <p
+            className="hero-subtitle hero-seq-sub"
+            style={{
+              maxWidth: 660,
+              fontFamily: 'var(--font-sans)',
+              fontSize: 'clamp(1.06rem, 1.5vw, 1.22rem)',
+              color: 'var(--text-secondary)',
+              lineHeight: 1.75,
+              margin: '1.4rem auto 2.4rem',
+              fontWeight: 400,
+            }}
+          >
+            with a little magic, a lot of detail, and a team that makes it unforgettable.
           </p>
 
-          <div className="hero-ctas">
+          <div className="hero-ctas hero-seq-ctas">
             <button
               type="button"
-              className="btn btn-apricot"
+              className="btn btn-primary"
               onClick={() => openConsultation('Destination Wedding')}
             >
               Book a Consultation
               <ArrowRight size={15} />
             </button>
-            <Link to="/our-work" className="btn btn-outline-light">
+            <Link to="/our-work" className="btn btn-outline">
               Explore Our Work
             </Link>
           </div>
         </div>
 
-        <div className="hero-scroll-cue" aria-hidden="true">
-          <span>Scroll</span>
-          <span className="hero-scroll-line" />
-        </div>
+        {/* Curved Sweeping Photo Arc beneath Hero Text (glides & zooms smoothly on scroll) */}
+        <HeroScrollRibbon photos={showcaseItems} scrollProgress={heroScroll} />
       </section>
 
-      {/* 2. BRAND MANIFESTO & PHILOSOPHY */}
-      <section className="section section-ivory">
-        <div className="container" style={{ maxWidth: 880, textAlign: 'center' }}>
-          <ScrollReveal>
-            <span className="eyebrow eyebrow-center">The Q Events Philosophy</span>
-            <h2 className="heading-lg" style={{ marginBottom: '1.5rem' }}>
-              For us, luxury lies not only in how a celebration{' '}
-              <span className="italic-accent">looks</span>, but in how it{' '}
-              <span className="italic-accent">feels</span>.
-            </h2>
-            <OrnamentalDivider />
-            <p className="lead-text" style={{ marginTop: '1.5rem' }}>
-              {brand.manifesto}
-            </p>
-            <div style={{ marginTop: '2.25rem', display: 'flex', justifyContent: 'center', gap: '0.6rem', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.72rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                Signature Palette
-              </span>
-              {['#AD9AE0', '#512C5F', '#9A4969', '#EC9B9F', '#F4AB6A', '#F7DDB0'].map((hex) => (
-                <span
-                  key={hex}
-                  title={hex}
-                  style={{
-                    width: 18,
-                    height: 18,
-                    borderRadius: '50%',
-                    background: hex,
-                    border: '2px solid #fff',
-                    boxShadow: '0 2px 8px rgba(81,44,95,0.2)',
-                  }}
-                />
-              ))}
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
+      {/* 2. 3D PERSPECTIVE CARD FAN SECTION (matches video scroll pull-out reference) */}
+      <CardFanSection items={showcaseItems} />
 
       {/* 3. STATS STRIP */}
       <section className="section-compact section-ivory" style={{ paddingTop: 0 }}>
@@ -137,139 +271,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. FOUNDER SPLIT — DAMINI OBEROI */}
-      <section className="section section-lilac">
-        <div className="container">
-          <div className="grid-2">
-            <ScrollReveal className="image-accent-wrap">
-              <div className="arch-frame" style={{ aspectRatio: '3 / 4', maxWidth: 460, margin: '0 auto' }}>
-                <img
-                  src={brand.founderImage}
-                  alt="Damini Oberoi & Q Events & Weddings team"
-                />
-              </div>
-            </ScrollReveal>
+      {/* 4. COLLECTIONS IN PROPER ORDER: WEDDINGS, EVENTS, BIRTHDAYS */}
+      <section className="section section-sky" style={{ overflow: 'hidden' }}>
+        <FloralAccent position="bottom-left" size={185} opacity={0.4} />
 
-            <ScrollReveal delay={120}>
-              <span className="eyebrow">Meet The Founder</span>
-              <h2 className="heading-lg" style={{ marginBottom: '1.25rem' }}>
-                Rooted in Hospitality.{' '}
-                <span className="italic-accent">Guided by Story.</span>
-              </h2>
-              <p className="lead-text" style={{ marginBottom: '1.15rem' }}>
-                Growing up in a hotelier family, <strong>Damini Oberoi</strong> watched her mother
-                effortlessly transform both grand hotels and their family home with warmth and
-                artistry. After earning her degree in Hospitality and launching her own culinary
-                venture, planning her brother’s wedding revealed her true calling.
-              </p>
-              <p className="lead-text" style={{ marginBottom: '2rem' }}>
-                Today, Q Events &amp; Weddings operates less like a traditional vendor and more like
-                your extended family—orchestrating intimate gatherings, multi-day destination
-                weddings, and sustainable celebrations with calm poise and soulful detail.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', alignItems: 'center' }}>
-                <Link to="/about" className="btn btn-primary">
-                  Read Our Story
-                  <ArrowRight size={15} />
-                </Link>
-                <span className="font-display" style={{ fontSize: '1.5rem', fontStyle: 'italic', color: 'var(--color-berry)' }}>
-                  — Damini Oberoi
-                </span>
-              </div>
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. SERVICES SHOWCASE */}
-      <section className="section section-ivory">
-        <div className="container">
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <ScrollReveal>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '1.5rem', marginBottom: '3rem' }}>
-              <div style={{ maxWidth: 620 }}>
-                <span className="eyebrow">What We Curate</span>
-                <h2 className="heading-lg">
-                  Weddings, Private Celebrations &amp;{' '}
-                  <span className="italic-accent">Curated Experiences</span>
-                </h2>
-              </div>
-              <Link to="/services" className="editorial-link">
-                View All Services <ArrowRight size={15} />
-              </Link>
+            <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto 3.25rem' }}>
+              <span className="eyebrow eyebrow-center">Our Work</span>
+              <h2 className="heading-lg">
+                Weddings, Events &amp; <span className="italic-accent">Birthdays</span>
+              </h2>
+              <OrnamentalDivider />
+              <p className="lead-text" style={{ marginTop: '0.85rem' }}>
+                Thoughtfully organized into distinct collections—explore every moment crafted by
+                our studio.
+              </p>
             </div>
           </ScrollReveal>
 
           <div className="grid-3">
-            {services.slice(0, 6).map((srv, idx) => (
-              <ScrollReveal key={srv.id} delay={idx * 70}>
-                <article className="luxury-card" style={{ height: '100%' }}>
-                  <div className="card-media">
-                    <img src={srv.image} alt={srv.title} />
-                    <span className="card-pill">{srv.category}</span>
-                  </div>
-                  <div className="card-body">
-                    <span className="card-meta">{srv.duration}</span>
-                    <h3 className="card-title">{srv.title}</h3>
-                    <p className="card-text">{srv.subtitle}</p>
-                    <Link
-                      to="/services"
-                      className="editorial-link"
-                      style={{ alignSelf: 'flex-start' }}
-                    >
-                      Explore Scope <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </article>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. OUR WORK / FEATURED REAL WEDDINGS */}
-      <section className="section section-champagne">
-        <div className="container">
-          <ScrollReveal>
-            <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto 3.25rem' }}>
-              <span className="eyebrow eyebrow-center">Selected Portfolio</span>
-              <h2 className="heading-lg">
-                Real Weddings &amp; <span className="italic-accent">Celebration Stories</span>
-              </h2>
-              <p className="lead-text" style={{ marginTop: '0.85rem' }}>
-                From royal Udaipur palaces and misty Mahabaleshwar forests to rapid 20-day
-                sustainable celebrations.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <div className="grid-2" style={{ gap: '2rem', alignItems: 'stretch' }}>
-            {featuredWork.map((item, idx) => (
-              <ScrollReveal key={item.id} delay={idx * 80}>
-                <Link to={`/our-work/${item.slug}`} style={{ display: 'block', height: '100%' }}>
+            {signatureCollections.map((col, idx) => (
+              <ScrollReveal key={col.id} delay={idx * 90}>
+                <Link to={col.to} style={{ display: 'block', height: '100%' }}>
                   <article className="luxury-card" style={{ height: '100%' }}>
-                    <div className="card-media" style={{ aspectRatio: '16 / 10' }}>
-                      <img src={item.heroImage} alt={`${item.couple} — ${item.title}`} />
-                      <span className="card-pill">{item.category}</span>
+                    <div className="card-media" style={{ aspectRatio: '4 / 5' }}>
+                      <img src={col.image} alt={col.title} />
+                      <span className="card-pill">{col.eyebrow}</span>
                     </div>
                     <div className="card-body">
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.55rem' }}>
-                        <span className="card-meta" style={{ marginBottom: 0, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                          <MapPin size={13} /> {item.location}
-                        </span>
-                        <div className="swatch-row" title="Celebration Color Story">
-                          {item.palette.map((c) => (
-                            <span key={c} className="swatch-dot" style={{ background: c }} />
-                          ))}
-                        </div>
-                      </div>
-                      <h3 className="card-title">{item.couple}: {item.title}</h3>
-                      <p className="card-text">{item.excerpt}</p>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                          {item.venue} · {item.guests}
-                        </span>
-                        <span className="editorial-link">Read Story <ArrowRight size={14} /></span>
-                      </div>
+                      <span className="card-meta">{col.count} Moments</span>
+                      <h3 className="card-title" style={{ fontSize: '1.95rem' }}>{col.title}</h3>
+                      <p className="card-text">{col.subtitle}</p>
+                      <span className="editorial-link" style={{ alignSelf: 'flex-start' }}>
+                        Explore {col.title} <ArrowRight size={14} />
+                      </span>
                     </div>
                   </article>
                 </Link>
@@ -279,16 +315,18 @@ export default function HomePage() {
 
           <div style={{ textAlign: 'center', marginTop: '3rem' }}>
             <Link to="/our-work" className="btn btn-outline">
-              View Complete Portfolio
+              View All Celebrations
               <ArrowRight size={15} />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 7. PLANNING PROCESS */}
-      <section className="section section-blush">
-        <div className="container">
+      {/* 6. PLANNING PROCESS */}
+      <section className="section section-blush" style={{ overflow: 'hidden' }}>
+        <FloralAccent position="top-left" size={175} opacity={0.42} />
+
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <ScrollReveal>
             <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 3.25rem' }}>
               <span className="eyebrow eyebrow-center">How We Work</span>
@@ -304,10 +342,10 @@ export default function HomePage() {
               <ScrollReveal key={step.step} delay={idx * 80}>
                 <div className="process-card" style={{ height: '100%' }}>
                   <div className="process-number">{step.step}</div>
-                  <h3 className="font-display" style={{ fontSize: '1.5rem', color: 'var(--color-plum)', marginBottom: '0.65rem' }}>
+                  <h3 className="font-display" style={{ fontSize: '1.45rem', color: 'var(--color-plum)', marginBottom: '0.65rem' }}>
                     {step.title}
                   </h3>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.72 }}>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.72 }}>
                     {step.summary}
                   </p>
                 </div>
@@ -317,9 +355,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8. TESTIMONIAL SPOTLIGHT */}
-      <section className="section section-ivory">
-        <div className="container" style={{ maxWidth: 920 }}>
+      {/* 7. TESTIMONIAL SPOTLIGHT */}
+      <section className="section section-lilac" style={{ overflow: 'hidden' }}>
+        <FloralAccent position="bottom-right" size={190} opacity={0.45} />
+
+        <div className="container" style={{ maxWidth: 920, position: 'relative', zIndex: 1 }}>
           <ScrollReveal>
             <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
               <span className="eyebrow eyebrow-center">Kind Words</span>
@@ -329,47 +369,50 @@ export default function HomePage() {
             </div>
 
             {activeQuote && (
-              <div className="testimonial-spotlight">
-                <div className="stars">
-                  {Array.from({ length: activeQuote.rating }).map((_, i) => (
-                    <Star key={i} size={18} fill="#F4AB6A" color="#F4AB6A" />
-                  ))}
-                </div>
-                <blockquote
-                  className="font-display"
-                  style={{
-                    fontSize: 'clamp(1.3rem, 2.2vw, 1.75rem)',
-                    fontStyle: 'italic',
-                    lineHeight: 1.55,
-                    color: 'var(--color-plum)',
-                    marginBottom: '1.75rem',
-                  }}
-                >
-                  “{activeQuote.quote}”
-                </blockquote>
-                <div style={{ fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', fontSize: '0.78rem', color: 'var(--color-berry)' }}>
-                  {activeQuote.couple}
-                </div>
-                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                  {activeQuote.event} · {activeQuote.location}
-                </div>
+              <div className="testimonial-spotlight" style={{ overflow: 'hidden' }}>
+                <FloralAccent position="top-left" size={135} opacity={0.38} />
+                <div style={{ position: 'relative', zIndex: 1 }}>
+                  <div className="stars">
+                    {Array.from({ length: activeQuote.rating }).map((_, i) => (
+                      <Star key={i} size={18} fill="#F4AB6A" color="#F4AB6A" />
+                    ))}
+                  </div>
+                  <blockquote
+                    className="font-display"
+                    style={{
+                      fontSize: 'clamp(1.25rem, 2.1vw, 1.65rem)',
+                      fontStyle: 'italic',
+                      lineHeight: 1.6,
+                      color: 'var(--color-plum)',
+                      marginBottom: '1.75rem',
+                    }}
+                  >
+                    “{activeQuote.quote}”
+                  </blockquote>
+                  <div style={{ fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', fontSize: '0.78rem', color: 'var(--color-berry)' }}>
+                    {activeQuote.couple}
+                  </div>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+                    {activeQuote.event} · {activeQuote.location}
+                  </div>
 
-                <div style={{ display: 'flex', justifyContent: 'center', gap: '0.6rem', marginTop: '2rem' }}>
-                  {featuredTestimonials.map((t, i) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      aria-label={`View testimonial from ${t.couple}`}
-                      onClick={() => setActiveTestimonial(i)}
-                      style={{
-                        width: i === activeTestimonial ? 28 : 10,
-                        height: 10,
-                        borderRadius: '999px',
-                        background: i === activeTestimonial ? 'var(--color-plum)' : 'var(--color-lavender)',
-                        transition: 'all 0.3s ease',
-                      }}
-                    />
-                  ))}
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '0.6rem', marginTop: '2rem' }}>
+                    {featuredTestimonials.map((t, i) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        aria-label={`View testimonial from ${t.couple}`}
+                        onClick={() => setActiveTestimonial(i)}
+                        style={{
+                          width: i === activeTestimonial ? 28 : 10,
+                          height: 10,
+                          borderRadius: '999px',
+                          background: i === activeTestimonial ? 'var(--color-plum)' : 'var(--color-sky)',
+                          transition: 'all 0.3s ease',
+                        }}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -383,51 +426,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. JOURNAL / BLOGS PREVIEW */}
-      <section className="section section-lilac">
-        <div className="container">
-          <ScrollReveal>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '1.5rem', marginBottom: '2.75rem' }}>
-              <div>
-                <span className="eyebrow">From The Journal</span>
-                <h2 className="heading-lg">
-                  Notes on Design, <span className="italic-accent">Sustainability &amp; Love</span>
-                </h2>
-              </div>
-              <Link to="/blogs" className="editorial-link">
-                Explore Journal <ArrowRight size={14} />
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          <div className="grid-3">
-            {latestBlogs.map((blog, idx) => (
-              <ScrollReveal key={blog.id} delay={idx * 70}>
-                <Link to={`/blogs/${blog.slug}`} style={{ display: 'block', height: '100%' }}>
-                  <article className="luxury-card" style={{ height: '100%' }}>
-                    <div className="card-media">
-                      <img src={blog.image} alt={blog.title} />
-                      <span className="card-pill">{blog.category}</span>
-                    </div>
-                    <div className="card-body">
-                      <span className="card-meta" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <Calendar size={12} /> {blog.date} · {blog.readTime}
-                      </span>
-                      <h3 className="card-title" style={{ fontSize: '1.45rem' }}>{blog.title}</h3>
-                      <p className="card-text">{blog.excerpt}</p>
-                      <span className="editorial-link" style={{ alignSelf: 'flex-start' }}>
-                        Read Article <ArrowRight size={14} />
-                      </span>
-                    </div>
-                  </article>
-                </Link>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 10. FULL-WIDTH CTA BANNER */}
+      {/* 8. FULL-WIDTH CTA BANNER */}
       <section className="section section-plum" style={{ textAlign: 'center', overflow: 'hidden' }}>
         <div
           aria-hidden="true"
@@ -435,9 +434,12 @@ export default function HomePage() {
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(circle at 20% 30%, rgba(173,154,224,0.28), transparent 45%), radial-gradient(circle at 80% 70%, rgba(244,171,106,0.24), transparent 45%)',
+              'radial-gradient(circle at 18% 28%, rgba(184,212,240,0.22), transparent 44%), radial-gradient(circle at 82% 72%, rgba(244,171,106,0.22), transparent 44%)',
           }}
         />
+        <FloralAccent position="top-left" size={200} opacity={0.28} light />
+        <FloralAccent position="bottom-right" size={200} opacity={0.28} light />
+
         <div className="container" style={{ position: 'relative', zIndex: 1, maxWidth: 760 }}>
           <ScrollReveal>
             <span className="eyebrow eyebrow-center eyebrow-light">Begin The Journey</span>
@@ -446,9 +448,8 @@ export default function HomePage() {
               <span className="italic-apricot">Uniquely Yours?</span>
             </h2>
             <p className="lead-text lead-light" style={{ marginBottom: '2.25rem' }}>
-              Whether you envision a royal lakeside wedding in Udaipur, an intimate hill-station
-              retreat, or a candlelit secret supper for fifty cherished guests—our Pune studio would
-              love to listen.
+              Whether you envision a royal destination wedding, a curated soirée, or a joyful
+              milestone birthday—our Pune studio would love to bring your story to life.
             </p>
             <div className="hero-ctas">
               <button

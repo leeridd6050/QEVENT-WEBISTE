@@ -1,54 +1,58 @@
 /* =========================================================================
-   Q EVENTS & WEDDINGS — UPLOADED FLORAL PALETTE TOKENS
-   Palette:
-     #AD9AE0 — Soft Lavender / Periwinkle Lilac
-     #512C5F — Deep Royal Plum / Eggplant Purple
-     #9A4969 — Dusty Berry / Mauve Rose
-     #EC9B9F — Blush Petal Pink
-     #F4AB6A — Warm Apricot / Peach Amber
-     #F7DDB0 — Soft Champagne Cream / Warm Butter
+   Q EVENTS & WEDDINGS — EXACT TULIP & SKY BLUE PALETTE (ZERO DARK BLUE)
+   Core Palette:
+     #EFEFEF — Crisp Pearl Alabaster
+     #B8D4F0 — Soft Sky Blue
+     #B0B95A — Botanical Olive / Sage Leaf
+     #F7E08F — Buttercup Champagne Yellow
+     #8B2849 — Deep Burgundy Wine
+     #BD2B6F — Tulip Magenta
    ========================================================================= */
 
 :root {
-  /* Core uploaded palette */
-  --color-lavender: #AD9AE0;
-  --color-plum: #512C5F;
-  --color-berry: #9A4969;
-  --color-blush: #EC9B9F;
-  --color-apricot: #F4AB6A;
-  --color-cream: #F7DDB0;
+  /* Core palette */
+  --color-lavender: #B0B95A;    /* Botanical Olive / Sage */
+  --color-plum: #8B2849;        /* Deep Burgundy Wine */
+  --color-berry: #BD2B6F;       /* Tulip Magenta */
+  --color-blush: #E896B8;
+  --color-apricot: #F7E08F;     /* Buttercup Champagne */
+  --color-cream: #F9F6EE;
+  --color-sky: #B8D4F0;         /* Soft Sky Blue */
 
-  /* Harmonious tonal derivations within the exact palette family */
-  --color-plum-deep: #34193E;
-  --color-plum-soft: #6B3F7B;
-  --color-berry-soft: #B56283;
-  --color-ivory: #FDF8F0;       /* airier warm canvas derived from #F7DDB0 */
-  --color-champagne: #FAF0DD;   /* gentle cream surface */
-  --color-lilac-mist: #F3EFFB;  /* feather-soft lavender wash */
-  --color-blush-mist: #FBECEF;  /* whisper blush wash */
-  --color-peach-mist: #FEF2E4;  /* warm sunlit wash */
+  /* Grounded botanical olive tones (ZERO dark blue anywhere) */
+  --color-plum-deep: #3A4223;   /* Deep Botanical Olive */
+  --color-dark-sage: #2A3119;   /* Rich Forest Olive */
+  --color-sky-deep: #5B84AD;
+  --color-ivory: #EFEFEF;       /* Exact #EFEFEF Pearl Alabaster */
+  --color-champagne: #F5F1DE;   /* Soft Buttercup-cream wash */
+  --color-lilac-mist: #EFF2E4;  /* Whisper Olive-Sage wash */
+  --color-blush-mist: #F7EFF3;  /* Subtle neutral pearl-rose */
+  --color-peach-mist: #FCF6DE;  /* Whisper Buttercup wash */
+  --color-sky-mist: #EAF2FB;    /* Whisper Sky Blue wash */
 
-  /* Semantic roles */
+  /* Semantic roles (zero pure white surfaces) */
   --bg-page: var(--color-ivory);
-  --bg-surface: #FFFFFF;
+  --bg-surface: #E9EBD9;        /* Soft Olive-Pearl surface */
   --bg-alt: var(--color-lilac-mist);
   --bg-warm: var(--color-champagne);
-  --bg-dark: var(--color-plum);
-  --bg-dark-deep: var(--color-plum-deep);
+  --bg-sky: var(--color-sky-mist);
+  --bg-dark: var(--color-plum-deep);
+  --bg-dark-deep: var(--color-dark-sage);
 
-  --text-primary: #3A1D45;
-  --text-secondary: #684B70;
-  --text-muted: #846A8B;
-  --text-inverse: #FBF3E4;
-  --text-inverse-soft: rgba(247, 221, 176, 0.8);
+  --text-primary: #2D331B;      /* Rich Olive Charcoal */
+  --text-secondary: #535A3D;    /* Soft Olive Slate */
+  --text-muted: #767C62;
+  --text-inverse: #EFEFEF;
+  --text-inverse-soft: rgba(247, 224, 143, 0.9);
 
-  --border-subtle: rgba(81, 44, 95, 0.12);
-  --border-lavender: rgba(173, 154, 224, 0.45);
-  --border-apricot: rgba(244, 171, 106, 0.55);
+  --border-subtle: rgba(58, 66, 35, 0.12);
+  --border-lavender: rgba(176, 185, 90, 0.48);
+  --border-sky: rgba(184, 212, 240, 0.8);
+  --border-apricot: rgba(247, 224, 143, 0.72);
 
-  /* Typography */
-  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Distinct Elegant Typography: Playfair Display (Titles) + Jost (Body Text) */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Radii & Elevations */
   --radius-sm: 4px;
@@ -57,11 +61,11 @@
   --radius-arch: 999px 999px 14px 14px;
   --radius-pill: 999px;
 
-  --shadow-soft: 0 12px 38px rgba(81, 44, 95, 0.08);
-  --shadow-card: 0 18px 46px rgba(81, 44, 95, 0.11);
-  --shadow-float: 0 24px 64px rgba(52, 25, 62, 0.24);
+  --shadow-soft: 0 12px 34px rgba(58, 66, 35, 0.08);
+  --shadow-card: 0 18px 44px rgba(58, 66, 35, 0.11);
+  --shadow-float: 0 24px 60px rgba(42, 49, 25, 0.24);
 
   /* Motion */
   --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
-  --container-max: 1260px;
+  --container-max: 1280px;
 }

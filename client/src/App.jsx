@@ -11,8 +11,6 @@ import ServicesPage from './pages/ServicesPage';
 import OurWorkPage from './pages/OurWorkPage';
 import WorkDetailPage from './pages/WorkDetailPage';
 import TestimonialsPage from './pages/TestimonialsPage';
-import BlogsPage from './pages/BlogsPage';
-import BlogDetailPage from './pages/BlogDetailPage';
 import ConnectPage from './pages/ConnectPage';
 import AdminPage from './pages/AdminPage';
 
@@ -37,8 +35,6 @@ export default function App() {
           <Route path="/our-work" element={<OurWorkPage />} />
           <Route path="/our-work/:slug" element={<WorkDetailPage />} />
           <Route path="/testimonials" element={<TestimonialsPage />} />
-          <Route path="/blogs" element={<BlogsPage />} />
-          <Route path="/blogs/:slug" element={<BlogDetailPage />} />
           <Route path="/connect" element={<ConnectPage />} />
           <Route path="/studio" element={<AdminPage />} />
           <Route path="*" element={<HomePage />} />

@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Heart, Compass, Leaf, Sparkles } from 'lucide-react';
-import { api } from '../api/client';
 import { useModal } from '../context/ModalContext';
+import { FOUNDER, TEAM_MEMBERS } from '../data/team';
 import ScrollReveal from '../components/ScrollReveal';
 import OrnamentalDivider from '../components/OrnamentalDivider';
+import FloralAccent from '../components/FloralAccent';
 
 const PILLARS = [
   {
@@ -29,37 +30,73 @@ const PILLARS = [
   },
 ];
 
-const DEFAULT_FOUNDER_IMG =
-  'https://ik.imagekit.io/r005dd/q%20envents/team/WhatsApp%20Image%202026-12-28%20at%2012.13.30%20PM.jpeg?updatedAt=1798441631057';
+function PopPhotoFirst({ children, className = '', delay = 0 }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          obs.unobserve(el);
+        }
+      },
+      { threshold: 0.14 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`pop-photo-reveal ${visible ? 'is-visible' : ''} ${className}`}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    >
+      {children}
+    </div>
+  );
+}
 
 export default function AboutPage() {
   const { openConsultation } = useModal();
-  const [teamPhotos, setTeamPhotos] = useState([]);
-  const [founderImg, setFounderImg] = useState(DEFAULT_FOUNDER_IMG);
+  const timelineRef = useRef(null);
+  const [timelineProgress, setTimelineProgress] = useState(0);
 
   useEffect(() => {
-    api
-      .getOverview()
-      .then((res) => {
-        if (res.brand?.founderImage) setFounderImg(res.brand.founderImage);
-      })
-      .catch(() => {});
-
-    api
-      .getMediaAll()
-      .then((res) => {
-        if (res.groups?.team?.length) {
-          setTeamPhotos(res.groups.team);
-        }
-      })
-      .catch((err) => console.error(err));
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const el = timelineRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const total = Math.max(1, rect.height - vh * 0.35);
+        const p = Math.min(1, Math.max(0, (vh * 0.55 - rect.top) / total));
+        setTimelineProgress(p);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
     <div>
-      <section className="page-hero">
-        <div className="container" style={{ maxWidth: 800 }}>
-          <span className="eyebrow eyebrow-center eyebrow-light">Our Story · Est. 2006</span>
+      {/* Compact Page Hero */}
+      <section className="page-hero" style={{ padding: '7.75rem 0 3.25rem' }}>
+        <FloralAccent position="top-left" size={175} opacity={0.32} light />
+        <FloralAccent position="bottom-right" size={175} opacity={0.32} light />
+        <div className="container" style={{ maxWidth: 800, position: 'relative', zIndex: 1 }}>
+          <span className="eyebrow eyebrow-center eyebrow-light">About Us</span>
           <h1 className="heading-xl heading-light">
             Crafting Moments That <span className="italic-apricot">Linger</span>
           </h1>
@@ -70,94 +107,227 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section section-ivory">
-        <div className="container">
-          <div className="grid-2">
-            <ScrollReveal className="image-accent-wrap">
-              <div className="arch-frame" style={{ aspectRatio: '3 / 4', maxWidth: 460, margin: '0 auto' }}>
-                <img src={founderImg} alt="Damini Oberoi & Q Events & Weddings studio" />
-              </div>
-            </ScrollReveal>
+      {/* UNIFIED SCROLL TIMELINE: BALANCED ACROSS ALL 6 PALETTE COLORS */}
+      <section
+        className="section-compact"
+        style={{
+          overflow: 'hidden',
+          padding: 'clamp(2.75rem, 4.5vw, 4rem) 0 clamp(3.5rem, 5vw, 5rem)',
+          background:
+            'radial-gradient(circle at 16% 14%, rgba(184, 212, 240, 0.36), transparent 46%), radial-gradient(circle at 84% 48%, rgba(247, 224, 143, 0.3), transparent 46%), radial-gradient(circle at 20% 86%, rgba(189, 43, 111, 0.12), transparent 46%), linear-gradient(180deg, #EFEFEF 0%, #EAF2FB 50%, #F7EFF3 100%)',
+        }}
+      >
+        <FloralAccent position="top-right" size={190} opacity={0.38} />
+        <FloralAccent position="bottom-left" size={190} opacity={0.38} />
 
-            <ScrollReveal delay={120}>
-              <span className="eyebrow">Founder &amp; Creative Director</span>
-              <h2 className="heading-lg" style={{ marginBottom: '1.25rem' }}>
-                Damini Oberoi
-              </h2>
-              <p className="lead-text" style={{ marginBottom: '1.1rem' }}>
-                Damini’s journey began in a bustling hotelier family, where hospitality was never a
-                checklist—it was a way of welcoming people into warmth and wonder. Watching her
-                mother effortlessly transform grand hotels and intimate rooms sparked an enduring
-                love for spatial design.
-              </p>
-              <p className="lead-text" style={{ marginBottom: '1.1rem' }}>
-                With a formal degree in Hospitality and roots in Food &amp; Beverage, she initially
-                built a catering enterprise before planning her brother’s wedding—an experience that
-                illuminated her natural gift for calm orchestration and storytelling.
-              </p>
-              <p className="lead-text" style={{ marginBottom: '1.85rem' }}>
-                Since founding <strong>Q Events &amp; Weddings</strong> in Pune in 2006, Damini and
-                her team have grown into a sought-after boutique luxury planning studio crafting
-                bespoke weddings and celebrations across India and worldwide.
-              </p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => openConsultation('Destination Wedding')}
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+          <div ref={timelineRef} className="team-timeline">
+            {/* Continuous Olive -> Buttercup -> Burgundy Scroll Spine */}
+            <div className="team-timeline-track" style={{ background: 'rgba(58, 66, 35, 0.14)' }} aria-hidden="true">
+              <div
+                className="team-timeline-fill"
+                style={{
+                  height: `${(timelineProgress * 100).toFixed(2)}%`,
+                  background: 'linear-gradient(180deg, #8B2849 0%, #B0B95A 50%, #BD2B6F 100%)',
+                }}
+              />
+              <div
+                className="team-timeline-dot"
+                style={{
+                  top: `${(timelineProgress * 100).toFixed(2)}%`,
+                  background: '#8B2849',
+                  boxShadow: '0 0 0 6px rgba(176, 185, 90, 0.28), 0 0 16px rgba(139, 40, 73, 0.45)',
+                }}
+              />
+            </div>
+
+            {/* 1. FOUNDER — DAMINI OBEROI */}
+            <div style={{ position: 'relative', zIndex: 2, marginBottom: '3.25rem' }}>
+              <div
+                style={{
+                  background: 'linear-gradient(145deg, rgba(252, 246, 222, 0.92), rgba(239, 239, 239, 0.94))',
+                  borderRadius: '22px',
+                  padding: 'clamp(1.75rem, 3.5vw, 2.75rem)',
+                  boxShadow: '0 16px 42px rgba(139, 40, 73, 0.08)',
+                  maxWidth: 1040,
+                  margin: '0 auto',
+                }}
               >
-                Speak With Damini’s Studio
-                <ArrowRight size={15} />
-              </button>
-            </ScrollReveal>
+                {/* Pop-up Photos First */}
+                <div className="founder-photos-row" style={{ marginBottom: '2rem' }}>
+                  <PopPhotoFirst delay={0}>
+                    <div className="team-square-frame founder-square-lg">
+                      <img
+                        src={FOUNDER.image}
+                        alt={FOUNDER.name}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }}
+                      />
+                    </div>
+                  </PopPhotoFirst>
+
+                  {FOUNDER.secondaryImage && (
+                    <PopPhotoFirst delay={120}>
+                      <div className="team-square-frame founder-square-sm">
+                        <img
+                          src={FOUNDER.secondaryImage}
+                          alt={`${FOUNDER.name} receiving recognition award`}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%' }}
+                        />
+                      </div>
+                    </PopPhotoFirst>
+                  )}
+                </div>
+
+                {/* Then Smoothly Reveal Founder Information */}
+                <ScrollReveal delay={200}>
+                  <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+                    <span className="eyebrow eyebrow-center">Founder</span>
+                    <h2 className="heading-lg">{FOUNDER.name}</h2>
+                    <OrnamentalDivider />
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                      gap: '1.15rem 2.5rem',
+                      marginBottom: '1.75rem',
+                    }}
+                  >
+                    {FOUNDER.paragraphs.map((para, i) => (
+                      <p
+                        key={i}
+                        className="lead-text"
+                        style={{
+                          fontSize: '0.98rem',
+                          lineHeight: 1.82,
+                          color: i === 0 ? 'var(--text-primary)' : 'var(--text-secondary)',
+                        }}
+                      >
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+
+                  <div style={{ textAlign: 'center' }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => openConsultation('Destination Wedding')}
+                    >
+                      Speak With Damini’s Studio
+                      <ArrowRight size={15} />
+                    </button>
+                  </div>
+                </ScrollReveal>
+              </div>
+            </div>
+
+            {/* 2. MEET THE TEAM HEADING */}
+            <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', maxWidth: 680, margin: '0 auto 2.5rem' }}>
+              <ScrollReveal>
+                <h2 className="heading-lg">
+                  Meet The <span className="italic-accent">Team</span>
+                </h2>
+                <OrnamentalDivider />
+              </ScrollReveal>
+            </div>
+
+            {/* 3. TEAM TIMELINE CARDS (Balanced across Sky Blue, Buttercup, Tulip Rose & Olive Sage) */}
+            <div className="team-timeline-list" style={{ gap: '2.25rem' }}>
+              {TEAM_MEMBERS.map((member, idx) => {
+                const isRight = idx % 2 === 1;
+                const cardBgs = [
+                  'rgba(233, 242, 251, 0.92)', // Sky Blue
+                  'rgba(252, 246, 222, 0.92)', // Buttercup
+                  'rgba(247, 235, 241, 0.92)', // Tulip Rose
+                  'rgba(239, 242, 228, 0.92)', // Olive Sage
+                ];
+                return (
+                  <article
+                    key={member.id}
+                    className={`timeline-member-row ${isRight ? 'is-right' : 'is-left'}`}
+                  >
+                    <span
+                      className="timeline-node"
+                      style={{ background: idx % 2 === 0 ? '#8B2849' : '#B0B95A' }}
+                      aria-hidden="true"
+                    />
+                    <div className="timeline-card">
+                      <div
+                        className="timeline-card-inner"
+                        style={{
+                          background: cardBgs[idx % cardBgs.length],
+                          boxShadow: '0 14px 36px rgba(58, 66, 35, 0.08)',
+                        }}
+                      >
+                        {/* Photo pops in first */}
+                        <PopPhotoFirst delay={0}>
+                          <div className="team-square-wrap">
+                            <div className="team-square-frame">
+                              <img
+                                src={member.image}
+                                alt={`${member.name} — ${member.role}`}
+                                style={{
+                                  width: '100%',
+                                  height: '100%',
+                                  objectFit: 'cover',
+                                  objectPosition: member.objectPosition || 'center top',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </PopPhotoFirst>
+
+                        {/* Information glides in smoothly right after */}
+                        <ScrollReveal delay={180}>
+                          <div className="timeline-bio">
+                            <span className="eyebrow eyebrow-center" style={{ marginBottom: '0.45rem' }}>
+                              {member.role}
+                            </span>
+                            <h3
+                              className="heading-lg"
+                              style={{
+                                fontSize: 'clamp(1.75rem, 2.6vw, 2.25rem)',
+                                marginBottom: member.paragraphs.length ? '0.85rem' : 0,
+                              }}
+                            >
+                              {member.name}
+                            </h3>
+                            {member.paragraphs.length > 0 && (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.72rem' }}>
+                                {member.paragraphs.map((p, pIdx) => (
+                                  <p
+                                    key={pIdx}
+                                    style={{
+                                      fontSize: '0.93rem',
+                                      lineHeight: 1.75,
+                                      color: 'var(--text-secondary)',
+                                    }}
+                                  >
+                                    {p}
+                                  </p>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </ScrollReveal>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* LIVE TEAM GALLERY FROM IMAGEKIT /q envents/team */}
-      {teamPhotos.length > 0 && (
-        <section className="section section-champagne">
-          <div className="container">
-            <ScrollReveal>
-              <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto 3rem' }}>
-                <span className="eyebrow eyebrow-center">The #DreamTeam</span>
-                <h2 className="heading-lg">
-                  The Hearts Behind <span className="italic-accent">Every Celebration</span>
-                </h2>
-                <p className="lead-text" style={{ marginTop: '0.65rem' }}>
-                  Loaded live from your ImageKit <code>/q envents/team</code> collection ({teamPhotos.length} photos).
-                </p>
-              </div>
-            </ScrollReveal>
-
-            <div className="grid-3">
-              {teamPhotos.map((photo, idx) => (
-                <ScrollReveal key={photo.fileId} delay={(idx % 3) * 60}>
-                  <div
-                    className="arch-frame"
-                    style={{
-                      aspectRatio: '3 / 4',
-                      boxShadow: 'var(--shadow-soft)',
-                      background: '#fff',
-                    }}
-                  >
-                    <img
-                      src={photo.url}
-                      alt={`Q Events & Weddings team member ${idx + 1}`}
-                      loading="lazy"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }}
-                    />
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="section section-lilac">
-        <div className="container">
+      {/* PILLARS */}
+      <section className="section-compact section-lilac" style={{ overflow: 'hidden', padding: 'clamp(3rem, 5vw, 4.5rem) 0' }}>
+        <FloralAccent position="top-right" size={175} opacity={0.4} />
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <ScrollReveal>
-            <div style={{ textAlign: 'center', maxWidth: 660, margin: '0 auto 3rem' }}>
+            <div style={{ textAlign: 'center', maxWidth: 660, margin: '0 auto 2.5rem' }}>
               <span className="eyebrow eyebrow-center">What Guides Us</span>
               <h2 className="heading-lg">
                 Four Pillars of the <span className="italic-accent">Q Atelier</span>
@@ -189,7 +359,7 @@ export default function AboutPage() {
                     <h3 className="font-display" style={{ fontSize: '1.45rem', color: 'var(--color-plum)', marginBottom: '0.6rem' }}>
                       {p.title}
                     </h3>
-                    <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.72 }}>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.72 }}>
                       {p.text}
                     </p>
                   </div>
@@ -197,67 +367,12 @@ export default function AboutPage() {
               );
             })}
           </div>
-        </div>
-      </section>
 
-      <section className="section section-ivory">
-        <div className="container" style={{ maxWidth: 960 }}>
-          <ScrollReveal>
-            <div className="testimonial-spotlight">
-              <span className="eyebrow eyebrow-center">Our Aesthetic DNA</span>
-              <h2 className="heading-lg" style={{ marginBottom: '1rem' }}>
-                Inspired by Twilight, <span className="italic-accent">Lilies &amp; Candlelight</span>
-              </h2>
-              <p className="lead-text" style={{ maxWidth: 680, margin: '0 auto 2rem' }}>
-                Every space we compose honors balance: the poise of deep plum, the tenderness of
-                soft lavender and blush petals, the warmth of apricot glow, and the quiet luxury of
-                champagne cream.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1rem' }}>
-                {[
-                  { hex: '#AD9AE0', name: 'Soft Lavender' },
-                  { hex: '#512C5F', name: 'Royal Plum' },
-                  { hex: '#9A4969', name: 'Dusty Berry' },
-                  { hex: '#EC9B9F', name: 'Blush Petal' },
-                  { hex: '#F4AB6A', name: 'Warm Apricot' },
-                  { hex: '#F7DDB0', name: 'Champagne Cream' },
-                ].map((sw) => (
-                  <div
-                    key={sw.hex}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '0.45rem',
-                      width: 112,
-                    }}
-                  >
-                    <span
-                      style={{
-                        width: 68,
-                        height: 68,
-                        borderRadius: '14px',
-                        background: sw.hex,
-                        border: '2px solid #fff',
-                        boxShadow: '0 8px 20px rgba(81,44,95,0.14)',
-                      }}
-                    />
-                    <span style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--color-plum)' }}>
-                      {sw.name}
-                    </span>
-                    <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', letterSpacing: '0.08em' }}>
-                      {sw.hex}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div style={{ marginTop: '2.5rem' }}>
-                <Link to="/our-work" className="btn btn-outline">
-                  See Our Stories Come to Life <ArrowRight size={15} />
-                </Link>
-              </div>
-            </div>
-          </ScrollReveal>
+          <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+            <Link to="/our-work" className="btn btn-outline">
+              Explore Our Work <ArrowRight size={15} />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

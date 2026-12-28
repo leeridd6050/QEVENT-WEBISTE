@@ -2,7 +2,7 @@ const IK = 'https://ik.imagekit.io/r005dd/q%20envents';
 
 export const IMAGEKIT_ASSETS = {
   heroWedding: `${IK}/weddings/Screenshot%202026-12-01%20192725.png?updatedAt=1798441856032`,
-  founderPortrait: `${IK}/team/WhatsApp%20Image%202026-12-28%20at%2012.13.30%20PM.jpeg?updatedAt=1798441631057`,
+  founderPortrait: '/images/team/damini-oberoi.jpg',
   weddingUdaipur: `${IK}/weddings/Screenshot%202026-12-01%20190052.png?updatedAt=1798441857329`,
   weddingSangeet: `${IK}/weddings/Screenshot%202026-12-01%20190141.png?updatedAt=1798441857260`,
   weddingMahabaleshwar: `${IK}/weddings/Screenshot%202026-12-01%20190740.png?updatedAt=1798441856066`,
@@ -28,7 +28,7 @@ export const seedData = {
     founder: 'Damini Oberoi',
     heroImage: IMAGEKIT_ASSETS.heroWedding,
     founderImage: IMAGEKIT_ASSETS.founderPortrait,
-    tagline: 'Designing immersive weddings and celebrations across India and around the world since 2006.',
+    tagline: 'Designing immersive weddings and celebrations across India and around the world.',
     subTagline: 'Thoughtfully curated with artistry, emotion, and exceptional hospitality.',
     manifesto:
       'At Q Events & Weddings, we believe the most unforgettable celebrations are those that tell a story. Through thoughtful design, refined hospitality, and layered experiences, we create events that feel intimate, elevated, and entirely your own.',
@@ -46,7 +46,7 @@ export const seedData = {
       },
     },
     stats: [
-      { value: '18+', label: 'Years of Craft', note: 'Curating milestones since 2006' },
+      { value: '18+', label: 'Years of Craft', note: 'Curating unforgettable milestones' },
       { value: '350+', label: 'Celebrations Woven', note: 'Across India & worldwide' },
       { value: '24', label: 'Destinations', note: 'Palaces, hills, coasts & estates' },
       { value: '100%', label: 'Bespoke Approach', note: 'Zero cookie-cutter templates' },

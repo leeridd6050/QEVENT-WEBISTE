@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Instagram, Facebook, Youtube, Mail, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { api } from '../api/client';
 import { useModal } from '../context/ModalContext';
+import FloralAccent from './FloralAccent';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
@@ -25,40 +26,25 @@ export default function Footer() {
   }
 
   return (
-    <footer className="footer">
-      <div
-        className="palette-ribbon"
-        style={{ position: 'absolute', top: 0, left: 0, right: 0 }}
-        aria-hidden="true"
-      >
-        <span style={{ background: '#AD9AE0' }} />
-        <span style={{ background: '#512C5F' }} />
-        <span style={{ background: '#9A4969' }} />
-        <span style={{ background: '#EC9B9F' }} />
-        <span style={{ background: '#F4AB6A' }} />
-        <span style={{ background: '#F7DDB0' }} />
-      </div>
+    <footer className="footer" style={{ overflow: 'hidden' }}>
+      <FloralAccent position="top-right" size={200} opacity={0.28} light />
 
-      <div className="container">
+      <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         <div className="footer-grid">
           <div>
-            <Link to="/" className="brand-mark" style={{ marginBottom: '1.2rem' }}>
-              <span className="brand-monogram">Q</span>
-              <span className="brand-text">
-                <span className="brand-title">Q Events</span>
-                <span className="brand-sub">&amp; Weddings · Since 2006</span>
-              </span>
+            <Link to="/" className="brand-logo-link" style={{ marginBottom: '1.35rem', display: 'inline-block' }} aria-label="Q Events Home">
+              <img src="/images/logo-light.png" alt="Q Events" className="brand-logo-img" style={{ height: 40 }} />
             </Link>
             <p
               style={{
-                fontSize: '0.9rem',
+                fontSize: '0.92rem',
                 color: 'var(--text-inverse-soft)',
                 lineHeight: 1.75,
                 maxWidth: '300px',
               }}
             >
-              Designing immersive weddings, private celebrations, and curated experiences across
-              India and around the world—with artistry, emotion, and exceptional hospitality.
+              Designing immersive weddings, curated events, and milestone birthdays across India
+              and around the world—with artistry, emotion, and exceptional hospitality.
             </p>
             <div className="social-row">
               <a
@@ -99,9 +85,8 @@ export default function Footer() {
               <li><Link to="/services">Services &amp; Process</Link></li>
               <li><Link to="/our-work">Our Work</Link></li>
               <li><Link to="/testimonials">Testimonials</Link></li>
-              <li><Link to="/blogs">Journal &amp; Blogs</Link></li>
               <li><Link to="/connect">Connect</Link></li>
-              <li><Link to="/studio" style={{ color: 'var(--color-apricot)' }}>Studio Portal</Link></li>
+              <li><Link to="/studio" style={{ color: 'var(--color-sky)' }}>Studio Portal</Link></li>
             </ul>
           </div>
 
@@ -127,10 +112,10 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="footer-heading">Seasonal Journal</h4>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-inverse-soft)', lineHeight: 1.7 }}>
-              Receive notes on destination weddings, mindful celebrations, color palettes, and
-              hospitality stories.
+            <h4 className="footer-heading">Stay Connected</h4>
+            <p style={{ fontSize: '0.9rem', color: 'var(--text-inverse-soft)', lineHeight: 1.7 }}>
+              Receive seasonal notes on destination celebrations, bespoke styling, and upcoming
+              experiences.
             </p>
             <form className="newsletter-form" onSubmit={handleSubscribe}>
               <input
@@ -146,24 +131,6 @@ export default function Footer() {
                 {submitting ? '...' : <ArrowRight size={16} />}
               </button>
             </form>
-            <div style={{ marginTop: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.7 }}>
-                Palette
-              </span>
-              {['#AD9AE0', '#512C5F', '#9A4969', '#EC9B9F', '#F4AB6A', '#F7DDB0'].map((hex) => (
-                <span
-                  key={hex}
-                  title={hex}
-                  style={{
-                    width: 14,
-                    height: 14,
-                    borderRadius: '50%',
-                    background: hex,
-                    border: '1px solid rgba(255,255,255,0.45)',
-                  }}
-                />
-              ))}
-            </div>
           </div>
         </div>
 

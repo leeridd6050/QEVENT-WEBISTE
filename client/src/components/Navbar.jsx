@@ -9,7 +9,6 @@ const NAV_ITEMS = [
   { to: '/services', label: 'Services' },
   { to: '/testimonials', label: 'Testimonials' },
   { to: '/our-work', label: 'Our Work' },
-  { to: '/blogs', label: 'Blogs' },
   { to: '/connect', label: 'Connect' },
 ];
 
@@ -19,7 +18,7 @@ export default function Navbar() {
   const location = useLocation();
   const { openConsultation } = useModal();
 
-  const isHome = location.pathname === '/';
+  const isLightBar = true;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -34,14 +33,14 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={`navbar ${scrolled ? 'scrolled' : ''} ${!isHome ? 'solid' : ''}`}>
+      <header className={`navbar ${scrolled ? 'scrolled' : ''} solid`}>
         <div className="container navbar-inner">
-          <Link to="/" className="brand-mark" aria-label="Q Events & Weddings Home">
-            <span className="brand-monogram">Q</span>
-            <span className="brand-text">
-              <span className="brand-title">Q Events</span>
-              <span className="brand-sub">&amp; Weddings · Est. 2006</span>
-            </span>
+          <Link to="/" className="brand-logo-link" aria-label="Q Events Home">
+            <img
+              src={isLightBar ? '/images/logo.png' : '/images/logo-light.png'}
+              alt="Q Events"
+              className="brand-logo-img"
+            />
           </Link>
 
           <nav aria-label="Primary navigation">
@@ -63,7 +62,7 @@ export default function Navbar() {
           <div className="nav-actions">
             <button
               type="button"
-              className={`btn btn-sm ${scrolled || !isHome ? 'btn-primary' : 'btn-apricot'}`}
+              className={`btn btn-sm ${isLightBar ? 'btn-primary' : 'btn-apricot'}`}
               onClick={() => openConsultation('Destination Wedding')}
             >
               Book a Consultation
@@ -82,12 +81,8 @@ export default function Navbar() {
 
       <div className={`mobile-drawer ${mobileOpen ? 'open' : ''}`} aria-hidden={!mobileOpen}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Link to="/" className="brand-mark" style={{ color: 'var(--color-cream)' }}>
-            <span className="brand-monogram">Q</span>
-            <span className="brand-text">
-              <span className="brand-title">Q Events</span>
-              <span className="brand-sub">&amp; Weddings</span>
-            </span>
+          <Link to="/" className="brand-logo-link" aria-label="Q Events Home">
+            <img src="/images/logo-light.png" alt="Q Events" className="brand-logo-img" />
           </Link>
           <button
             type="button"

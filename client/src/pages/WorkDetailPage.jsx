@@ -80,31 +80,11 @@ export default function WorkDetailPage() {
                   color: 'var(--color-plum)',
                   borderLeft: '3px solid var(--color-apricot)',
                   paddingLeft: '1.25rem',
-                  marginBottom: '2rem',
+                  marginBottom: '1rem',
                 }}
               >
                 “{item.quote}”
               </blockquote>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <span style={{ fontSize: '0.74rem', letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 600, color: 'var(--text-muted)' }}>
-                  Event Palette
-                </span>
-                {item.palette.map((c) => (
-                  <span
-                    key={c}
-                    title={c}
-                    style={{
-                      width: 24,
-                      height: 24,
-                      borderRadius: '50%',
-                      background: c,
-                      border: '2px solid #fff',
-                      boxShadow: '0 2px 8px rgba(81,44,95,0.22)',
-                    }}
-                  />
-                ))}
-              </div>
             </div>
 
             <div

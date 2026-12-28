@@ -3,6 +3,7 @@ import { MapPin, Mail, Phone, Clock, ChevronDown, Send } from 'lucide-react';
 import { api } from '../api/client';
 import { useModal } from '../context/ModalContext';
 import ScrollReveal from '../components/ScrollReveal';
+import FloralAccent from '../components/FloralAccent';
 
 const INITIAL_FORM = {
   name: '',
@@ -54,7 +55,9 @@ export default function ConnectPage() {
   return (
     <div>
       <section className="page-hero">
-        <div className="container" style={{ maxWidth: 800 }}>
+        <FloralAccent position="top-left" size={185} opacity={0.3} light />
+        <FloralAccent position="bottom-right" size={185} opacity={0.3} light />
+        <div className="container" style={{ maxWidth: 800, position: 'relative', zIndex: 1 }}>
           <span className="eyebrow eyebrow-center eyebrow-light">Connect</span>
           <h1 className="heading-xl heading-light">
             Let’s Begin <span className="italic-apricot">Your Story</span>
@@ -130,10 +133,10 @@ export default function ConnectPage() {
               <form
                 onSubmit={handleSubmit}
                 style={{
-                  background: '#fff',
+                  background: 'var(--color-lilac-mist)',
                   borderRadius: '20px',
                   padding: 'clamp(1.75rem, 4vw, 2.75rem)',
-                  border: '1px solid var(--border-lavender)',
+                  border: 'none',
                   boxShadow: 'var(--shadow-card)',
                 }}
               >
@@ -217,7 +220,7 @@ export default function ConnectPage() {
             </h2>
           </div>
 
-          <div style={{ background: '#fff', borderRadius: '18px', padding: '0.5rem 2rem', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-soft)' }}>
+          <div style={{ background: 'var(--color-sky-mist)', borderRadius: '18px', padding: '0.5rem 2rem', border: 'none', boxShadow: 'var(--shadow-soft)' }}>
             {faqs.map((faq, i) => {
               const isOpen = openFaq === i;
               return (
