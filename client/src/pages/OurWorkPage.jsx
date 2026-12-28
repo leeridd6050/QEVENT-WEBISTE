@@ -141,13 +141,13 @@ export default function OurWorkPage() {
 
   return (
     <div>
-      {/* Pearl & Sky Filter Bar directly below navbar */}
+      {/* Clean Pearl Filter Bar */}
       <section
         className="section-compact"
         style={{
           paddingTop: '6.5rem',
           paddingBottom: '1.5rem',
-          background: 'linear-gradient(90deg, #EFEFEF 0%, #EAF2FB 50%, #FCF6DE 100%)',
+          backgroundColor: 'var(--color-ivory)',
           borderBottom: 'none',
         }}
       >
@@ -187,20 +187,19 @@ export default function OurWorkPage() {
         </div>
       ) : (
         <>
-          {/* INTERACTIVE 3D INFINITE SPIRAL BALANCING SKY BLUE, BUTTERCUP, OLIVE & BURGUNDY */}
+          {/* INTERACTIVE 3D INFINITE SPIRAL ON CLEAN BLUSH PINK BLOCK */}
           {spiralItems.length > 0 && (
             <section
               style={{
                 position: 'relative',
                 height: '660px',
                 overflow: 'hidden',
-                background:
-                  'radial-gradient(circle at 18% 22%, rgba(184, 212, 240, 0.55), transparent 46%), radial-gradient(circle at 82% 28%, rgba(247, 224, 143, 0.45), transparent 46%), radial-gradient(circle at 50% 82%, rgba(176, 185, 90, 0.34), transparent 50%), linear-gradient(160deg, #EFEFEF 0%, #EAF2FB 46%, #FCF6DE 100%)',
+                backgroundColor: 'var(--color-blush-mist)',
                 borderBottom: 'none',
               }}
             >
-              <FloralAccent position="top-left" size={200} opacity={0.42} />
-              <FloralAccent position="bottom-right" size={200} opacity={0.42} />
+              <FloralAccent position="top-left" size={200} opacity={0.38} />
+              <FloralAccent position="bottom-right" size={200} opacity={0.38} />
 
               {/* Full-width drifting & rotating petals flowing through the spiral roll */}
               <PetalShower count={64} delayMs={80} sizeMultiplier={1.22} />

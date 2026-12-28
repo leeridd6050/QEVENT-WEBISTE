@@ -1,56 +1,57 @@
 /* =========================================================================
-   Q EVENTS & WEDDINGS — EXACT TULIP & SKY BLUE PALETTE (ZERO DARK BLUE)
-   Core Palette:
-     #EFEFEF — Crisp Pearl Alabaster
-     #B8D4F0 — Soft Sky Blue
-     #B0B95A — Botanical Olive / Sage Leaf
-     #F7E08F — Buttercup Champagne Yellow
-     #8B2849 — Deep Burgundy Wine
-     #BD2B6F — Tulip Magenta
+   Q EVENTS & WEDDINGS — CLEAN EDITORIAL COLOR-BLOCK PALETTE FLOW
+   Inspired by Studio Wilde & Emily Caroline reference flow:
+     #EFEFEF — Crisp Pearl Cream canvas
+     #F7DCE6 — Soft Blush Tulip Pink band
+     #B0B95A — Botanical Olive Sage accent band
+     #F7E08F — Buttercup Champagne Yellow highlight
+     #B8D4F0 — Soft Sky Blue band
+     #8B2849 — Deep Burgundy Wine editorial headings & dark bands
+     #BD2B6F — Tulip Magenta accent & primary buttons
    ========================================================================= */
 
 :root {
   /* Core palette */
-  --color-lavender: #B0B95A;    /* Botanical Olive / Sage */
+  --color-lavender: #B0B95A;    /* Botanical Olive Sage */
   --color-plum: #8B2849;        /* Deep Burgundy Wine */
   --color-berry: #BD2B6F;       /* Tulip Magenta */
-  --color-blush: #E896B8;
-  --color-apricot: #F7E08F;     /* Buttercup Champagne */
-  --color-cream: #F9F6EE;
-  --color-sky: #B8D4F0;         /* Soft Sky Blue */
+  --color-blush: #F7DCE6;       /* Soft Blush Pink block */
+  --color-apricot: #F7E08F;     /* Buttercup Yellow */
+  --color-cream: #EFEFEF;
+  --color-sky: #B8D4F0;         /* Sky Blue */
 
-  /* Grounded botanical olive tones (ZERO dark blue anywhere) */
-  --color-plum-deep: #3A4223;   /* Deep Botanical Olive */
-  --color-dark-sage: #2A3119;   /* Rich Forest Olive */
-  --color-sky-deep: #5B84AD;
-  --color-ivory: #EFEFEF;       /* Exact #EFEFEF Pearl Alabaster */
-  --color-champagne: #F5F1DE;   /* Soft Buttercup-cream wash */
-  --color-lilac-mist: #EFF2E4;  /* Whisper Olive-Sage wash */
-  --color-blush-mist: #F7EFF3;  /* Subtle neutral pearl-rose */
-  --color-peach-mist: #FCF6DE;  /* Whisper Buttercup wash */
-  --color-sky-mist: #EAF2FB;    /* Whisper Sky Blue wash */
+  /* Clean flat editorial band tones */
+  --color-plum-deep: #6E1E39;
+  --color-dark-sage: #5D6530;
+  --color-sky-deep: #4E78A3;
+  --color-ivory: #EFEFEF;       /* Pearl Cream */
+  --color-champagne: #FAF0CE;   /* Soft Buttercup block */
+  --color-lilac-mist: #D8DDA4;  /* Soft Olive Sage block */
+  --color-blush-mist: #F7DCE6;  /* Soft Blush Pink block */
+  --color-peach-mist: #FAF0CE;
+  --color-sky-mist: #DCEAF7;    /* Soft Sky Blue block */
 
-  /* Semantic roles (zero pure white surfaces) */
+  /* Semantic roles */
   --bg-page: var(--color-ivory);
-  --bg-surface: #E9EBD9;        /* Soft Olive-Pearl surface */
+  --bg-surface: #EFEFEF;
   --bg-alt: var(--color-lilac-mist);
   --bg-warm: var(--color-champagne);
   --bg-sky: var(--color-sky-mist);
-  --bg-dark: var(--color-plum-deep);
-  --bg-dark-deep: var(--color-dark-sage);
+  --bg-dark: var(--color-plum);
+  --bg-dark-deep: var(--color-plum-deep);
 
-  --text-primary: #2D331B;      /* Rich Olive Charcoal */
-  --text-secondary: #535A3D;    /* Soft Olive Slate */
-  --text-muted: #767C62;
+  --text-primary: #3A1624;
+  --text-secondary: #5D3D4A;
+  --text-muted: #7D5E6B;
   --text-inverse: #EFEFEF;
-  --text-inverse-soft: rgba(247, 224, 143, 0.9);
+  --text-inverse-soft: rgba(247, 224, 143, 0.94);
 
-  --border-subtle: rgba(58, 66, 35, 0.12);
-  --border-lavender: rgba(176, 185, 90, 0.48);
-  --border-sky: rgba(184, 212, 240, 0.8);
-  --border-apricot: rgba(247, 224, 143, 0.72);
+  --border-subtle: rgba(139, 40, 73, 0.12);
+  --border-lavender: rgba(176, 185, 90, 0.45);
+  --border-sky: rgba(184, 212, 240, 0.7);
+  --border-apricot: rgba(247, 224, 143, 0.7);
 
-  /* Distinct Elegant Typography: Playfair Display (Titles) + Jost (Body Text) */
+  /* Typography */
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-sans: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
@@ -61,9 +62,9 @@
   --radius-arch: 999px 999px 14px 14px;
   --radius-pill: 999px;
 
-  --shadow-soft: 0 12px 34px rgba(58, 66, 35, 0.08);
-  --shadow-card: 0 18px 44px rgba(58, 66, 35, 0.11);
-  --shadow-float: 0 24px 60px rgba(42, 49, 25, 0.24);
+  --shadow-soft: 0 12px 34px rgba(110, 30, 57, 0.08);
+  --shadow-card: 0 18px 44px rgba(110, 30, 57, 0.11);
+  --shadow-float: 0 24px 60px rgba(110, 30, 57, 0.18);
 
   /* Motion */
   --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);

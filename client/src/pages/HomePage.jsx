@@ -139,19 +139,19 @@ export default function HomePage() {
     <div>
       {/* 1. AIRY SKY BLUE, PEARL & OLIVE BOTANICAL HERO: RAYS -> PETALS -> UNIFORM TEXT */}
       <section className="hero hero-light">
-        {/* Stage 1: ParticleRays in Sky Blue & Buttercup over Clean Pearl/Sky Canvas */}
-        <div className="hero-rays-layer" style={{ opacity: 0.72 }} aria-hidden="true">
+        {/* Stage 1: ParticleRays in Tulip Magenta & Burgundy over Airy Pearl Canvas */}
+        <div className="hero-rays-layer" style={{ opacity: 0.92 }} aria-hidden="true">
           <ParticleRays
-            color="#B8D4F0"
-            particleColor="#F7E08F"
-            intensity={0.78}
+            color="#BD2B6F"
+            particleColor="#8B2849"
+            intensity={1.2}
             spread={1.25}
             length={1.08}
             rayCount={14}
             particleCount={11000}
-            particleSize={1}
+            particleSize={1.1}
             speed={0.85}
-            sparkle={1.15}
+            sparkle={1.2}
             rippleStrength={1}
             intro={true}
             introDuration={1.6}
@@ -198,7 +198,7 @@ export default function HomePage() {
               <TextPressure
                 text="But weddings? They happen right here on Earth"
                 fontFamily="var(--font-display)"
-                textColor="#4B552B"
+                textColor="#5D6530"
                 pressureColor=""
                 flex={false}
                 width={false}
@@ -272,7 +272,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. COLLECTIONS IN PROPER ORDER: WEDDINGS, EVENTS, BIRTHDAYS */}
-      <section className="section section-sky" style={{ overflow: 'hidden' }}>
+      <section className="section section-ivory" style={{ overflow: 'hidden' }}>
         <FloralAccent position="bottom-left" size={185} opacity={0.4} />
 
         <div className="container" style={{ position: 'relative', zIndex: 1 }}>
@@ -323,7 +323,7 @@ export default function HomePage() {
       </section>
 
       {/* 6. PLANNING PROCESS */}
-      <section className="section section-blush" style={{ overflow: 'hidden' }}>
+      <section className="section section-sky" style={{ overflow: 'hidden' }}>
         <FloralAccent position="top-left" size={175} opacity={0.42} />
 
         <div className="container" style={{ position: 'relative', zIndex: 1 }}>
@@ -356,7 +356,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. TESTIMONIAL SPOTLIGHT */}
-      <section className="section section-lilac" style={{ overflow: 'hidden' }}>
+      <section className="section section-blush" style={{ overflow: 'hidden' }}>
         <FloralAccent position="bottom-right" size={190} opacity={0.45} />
 
         <div className="container" style={{ maxWidth: 920, position: 'relative', zIndex: 1 }}>
