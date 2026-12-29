@@ -1,8 +1,36 @@
 import { Router } from 'express';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CACHE_FILE = path.resolve(__dirname, '../data/media-cache.json');
+const PUBLIC_IMAGES_DIR = path.resolve(__dirname, '../../client/public/images');
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
 
 const router = Router();
 
 const SUBFOLDERS = ['team', 'envents', 'birthday', 'weddings'];
+
+function readLocalFolder(folderName) {
+  const dir = path.join(PUBLIC_IMAGES_DIR, folderName);
+  if (!fs.existsSync(dir)) return [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  return entries
+    .filter((entry) => entry.isFile() && IMAGE_EXTS.has(path.extname(entry.name).toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    .map((entry, idx) => {
+      const url = `/images/${folderName}/${encodeURIComponent(entry.name)}`;
+      return {
+        fileId: `local-${folderName}-${idx}-${entry.name}`,
+        name: entry.name,
+        filePath: url,
+        url,
+        thumbnail: url,
+        fileType: 'image',
+      };
+    });
+}
 
 async function fetchImageKitFolder(folderPath, privateKey) {
   const auth = Buffer.from(`${privateKey}:`).toString('base64');
@@ -41,8 +69,27 @@ async function fetchImageKitFolder(folderPath, privateKey) {
   }));
 }
 
-// GET /api/media/all — fetches all 4 subfolders inside /q envents grouped by category
+// GET /api/media/all — serves local /images/{weddings,envents,birthday,team} folders first, with ImageKit fallback
 router.get('/all', async (_req, res) => {
+  const localGroups = Object.fromEntries(
+    SUBFOLDERS.map((name) => [name, readLocalFolder(name)])
+  );
+  const localPortfolioCount =
+    localGroups.weddings.length + localGroups.envents.length + localGroups.birthday.length;
+
+  if (localPortfolioCount > 0) {
+    const counts = Object.fromEntries(
+      SUBFOLDERS.map((name) => [name, localGroups[name].length])
+    );
+    return res.json({
+      configured: true,
+      source: 'local',
+      counts,
+      total: Object.values(counts).reduce((a, b) => a + b, 0),
+      groups: localGroups,
+    });
+  }
+
   const privateKey = (process.env.IMAGEKIT_PRIVATE_KEY || '').trim();
   const baseFolder = (process.env.IMAGEKIT_FOLDER || '/q envents').replace(/\/+$/, '');
   const urlEndpoint = (process.env.IMAGEKIT_URL_ENDPOINT || '').trim();
@@ -67,16 +114,31 @@ router.get('/all', async (_req, res) => {
     );
     const groups = Object.fromEntries(results);
     const counts = Object.fromEntries(results.map(([k, v]) => [k, v.length]));
-    return res.json({
+    const payload = {
       configured: true,
       baseFolder,
       urlEndpoint,
       counts,
       total: Object.values(counts).reduce((a, b) => a + b, 0),
       groups,
-    });
+    };
+    try {
+      fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
+      fs.writeFileSync(CACHE_FILE, JSON.stringify(payload, null, 2), 'utf8');
+    } catch (cacheErr) {
+      console.warn('[ImageKit Cache Write Warning]', cacheErr.message);
+    }
+    return res.json(payload);
   } catch (err) {
     console.error('[ImageKit Error]', err);
+    if (fs.existsSync(CACHE_FILE)) {
+      try {
+        const cached = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
+        return res.json({ ...cached, cached: true });
+      } catch (cacheErr) {
+        console.warn('[ImageKit Cache Read Warning]', cacheErr.message);
+      }
+    }
     return res.status(err.status || 502).json({
       configured: true,
       error: err.message,
