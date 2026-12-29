@@ -8,6 +8,8 @@ import OrnamentalDivider from '../components/OrnamentalDivider';
 import FloralAccent from '../components/FloralAccent';
 import InfiniteSpiral from '../components/InfiniteSpiral';
 import PetalShower from '../components/PetalShower';
+import CelebrationVibes from '../components/CelebrationVibes';
+import WeddingDecorBackdrop from '../components/WeddingDecorBackdrop';
 
 const SECTIONS = [
   {
@@ -15,7 +17,7 @@ const SECTIONS = [
     label: 'Weddings',
     eyebrow: 'Destination & Intimate Weddings',
     subtitle: 'Palace courtyards, floral mandaps, sunset pheras, and heartfelt multi-day celebrations.',
-    bgClass: 'section-ivory',
+    bgClass: 'section-champagne',
     inquiryType: 'Destination Wedding',
   },
   {
@@ -141,13 +143,13 @@ export default function OurWorkPage() {
 
   return (
     <div>
-      {/* Clean Pearl Filter Bar */}
+      {/* Sky Blue Filter Bar */}
       <section
         className="section-compact"
         style={{
           paddingTop: '6.5rem',
           paddingBottom: '1.5rem',
-          backgroundColor: 'var(--color-ivory)',
+          backgroundColor: 'var(--color-sky-mist)',
           borderBottom: 'none',
         }}
       >
@@ -187,22 +189,33 @@ export default function OurWorkPage() {
         </div>
       ) : (
         <>
-          {/* INTERACTIVE 3D INFINITE SPIRAL ON CLEAN BLUSH PINK BLOCK */}
+          {/* INTERACTIVE 3D INFINITE SPIRAL WITH CATEGORY-SPECIFIC CELEBRATION VIBES */}
           {spiralItems.length > 0 && (
             <section
               style={{
                 position: 'relative',
                 height: '660px',
                 overflow: 'hidden',
-                backgroundColor: 'var(--color-blush-mist)',
+                backgroundColor:
+                  activeTab === 'envents'
+                    ? 'var(--color-sky-mist)'
+                    : activeTab === 'birthday'
+                    ? 'var(--color-champagne)'
+                    : 'var(--color-blush-mist)',
                 borderBottom: 'none',
+                transition: 'background-color 0.5s ease',
               }}
             >
               <FloralAccent position="top-left" size={200} opacity={0.38} />
               <FloralAccent position="bottom-right" size={200} opacity={0.38} />
 
-              {/* Full-width drifting & rotating petals flowing through the spiral roll */}
-              <PetalShower count={64} delayMs={80} sizeMultiplier={1.22} />
+              {activeTab === 'weddings' && <WeddingDecorBackdrop showArches={true} />}
+
+              {activeTab === 'all' ? (
+                <PetalShower count={64} delayMs={80} sizeMultiplier={1.22} />
+              ) : (
+                <CelebrationVibes variant={activeTab} count={48} zIndex={1} />
+              )}
 
               <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>
                 <InfiniteSpiral
@@ -261,6 +274,8 @@ export default function OurWorkPage() {
             >
               <FloralAccent position="top-right" size={180} opacity={0.4} />
               <FloralAccent position="bottom-left" size={160} opacity={0.34} />
+              {sec.id === 'weddings' && <WeddingDecorBackdrop showArches={false} />}
+              <CelebrationVibes variant={sec.id} count={28} zIndex={0} />
 
               <div className="container" style={{ position: 'relative', zIndex: 1 }}>
                 <ScrollReveal>
