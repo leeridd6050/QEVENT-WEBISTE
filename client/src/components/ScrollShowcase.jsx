@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import CircularCarousel from './CircularCarousel';
+import PetalShower from './PetalShower';
 
 /**
  * Hero bottom curved photo arc that sweeps & scales smoothly on scroll
@@ -70,44 +72,25 @@ export function HeroScrollRibbon({ photos = [], scrollProgress = 0 }) {
  * Section 2: 3D Perspective Stacked Card Fan with interactive & scroll-linked card pull-out.
  */
 export function CardFanSection({ items = [] }) {
-  const sectionRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(2);
-  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!items.length) return;
-    let raf = 0;
-
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const el = sectionRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const vh = window.innerHeight || 800;
-        const progress = Math.min(1, Math.max(0, (vh * 0.75 - rect.top) / (rect.height * 0.75)));
-        const idx = Math.min(items.length - 1, Math.floor(progress * items.length));
-        setActiveIndex(idx);
-      });
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [items.length]);
-
-  const currentIdx = hoveredIndex !== null ? hoveredIndex : activeIndex;
-  const activeItem = items[currentIdx] || items[0];
-
-  const leftDeck = items.slice(0, Math.ceil(items.length / 2));
-  const rightDeck = items.slice(Math.ceil(items.length / 2));
+  const carouselItems = useMemo(
+    () =>
+      items.map((item, idx) => ({
+        src: item.src,
+        alt: item.label || `Celebration ${idx + 1}`,
+        title: item.label || 'Celebration',
+        subtitle: 'Q Events & Weddings',
+        to: item.to || '/our-work',
+      })),
+    [items]
+  );
 
   return (
-    <section ref={sectionRef} className="card-fan-section">
-      <div className="container card-fan-grid">
+    <section className="card-fan-section" style={{ position: 'relative', overflow: 'hidden' }}>
+      <PetalShower count={26} delayMs={100} sizeMultiplier={1.12} zIndex={0} />
+
+      <div className="container card-fan-grid" style={{ position: 'relative', zIndex: 1 }}>
         {/* Left Editorial Copy */}
         <div className="card-fan-copy">
           <h2 className="card-fan-heading">
@@ -124,66 +107,35 @@ export function CardFanSection({ items = [] }) {
           </div>
         </div>
 
-        {/* Center-Right: Dual 3D Angled Decks + Pulled-Out Spotlight Card */}
-        <div className="card-fan-stage">
-          <div className="card-fan-deck left-deck">
-            {leftDeck.map((item, i) => {
-              const isSelected = currentIdx === i;
-              return (
-                <button
-                  key={item.id || i}
-                  type="button"
-                  onMouseEnter={() => setHoveredIndex(i)}
-                  onMouseLeave={() => setHoveredIndex(null)}
-                  onClick={() => setActiveIndex(i)}
-                  className={`fan-card ${isSelected ? 'is-active' : ''}`}
-                  style={{
-                    zIndex: isSelected ? 30 : 10 + i,
-                    transform: isSelected
-                      ? 'translate3d(42px, -18px, 60px) rotateY(-8deg) scale(1.08)'
-                      : `translate3d(${i * 14}px, ${-i * 6}px, ${i * 12}px) rotateY(-42deg)`,
-                  }}
-                  aria-label={`Preview ${item.label}`}
-                >
-                  <img src={item.src} alt={item.label} />
-                </button>
-              );
-            })}
+        {/* Center-Right: 3D Circular Carousel with Petals Flowing Through the Ring */}
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: '490px',
+            overflow: 'hidden',
+          }}
+        >
+          <PetalShower count={32} delayMs={80} sizeMultiplier={1.14} zIndex={1} />
+          <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>
+            <CircularCarousel
+              items={carouselItems}
+              preset="cylinder"
+              intro="rise"
+              cardWidth={195}
+              aspectRatio={0.86}
+              gap={22}
+              speed={14}
+              fadeColor="#F7DCE6"
+              depthFade={0.42}
+              innerShade={0.68}
+              cornerRadius={14}
+              captions={true}
+              pauseOnHover={true}
+              onItemClick={(item) => navigate(item.to || '/our-work')}
+            />
           </div>
-
-          {/* Pulled-Out Center Spotlight Card */}
-          {activeItem && (
-            <Link to={activeItem.to || '/our-work'} className="fan-spotlight-card">
-              <img src={activeItem.src} alt={activeItem.label} />
-              <span className="fan-spotlight-tag">{activeItem.label}</span>
-            </Link>
-          )}
-
-          <div className="card-fan-deck right-deck">
-            {rightDeck.map((item, i) => {
-              const globalIdx = leftDeck.length + i;
-              const isSelected = currentIdx === globalIdx;
-              return (
-                <button
-                  key={item.id || globalIdx}
-                  type="button"
-                  onMouseEnter={() => setHoveredIndex(globalIdx)}
-                  onMouseLeave={() => setHoveredIndex(null)}
-                  onClick={() => setActiveIndex(globalIdx)}
-                  className={`fan-card ${isSelected ? 'is-active' : ''}`}
-                  style={{
-                    zIndex: isSelected ? 30 : 10 + (rightDeck.length - i),
-                    transform: isSelected
-                      ? 'translate3d(-42px, -18px, 60px) rotateY(8deg) scale(1.08)'
-                      : `translate3d(${-i * 14}px, ${i * 6}px, ${-i * 12}px) rotateY(42deg)`,
-                  }}
-                  aria-label={`Preview ${item.label}`}
-                >
-                  <img src={item.src} alt={item.label} />
-                </button>
-              );
-            })}
-          </div>
+          <PetalShower count={20} delayMs={200} sizeMultiplier={1.26} zIndex={3} />
         </div>
 
         {/* Right Edge Minimal Category Index */}
