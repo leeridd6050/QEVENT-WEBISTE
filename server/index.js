@@ -25,6 +25,11 @@ initDatabase();
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+const ALLOWED_ORIGINS = [
+  ...CLIENT_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean),
+  'http://127.0.0.1:5173',
+  `http://localhost:${PORT}`,
+];
 
 app.use(
   helmet({
@@ -34,7 +39,7 @@ app.use(
 );
 app.use(
   cors({
-    origin: [CLIENT_ORIGIN, 'http://127.0.0.1:5173', `http://localhost:${PORT}`],
+    origin: ALLOWED_ORIGINS,
     credentials: true,
   })
 );
